@@ -1,0 +1,157 @@
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(180px, 0.6fr) auto;
+  gap: 12px;
+  margin-bottom: 18px;
+  align-items: end;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.matching-dishes {
+  margin-bottom: 18px;
+}
+
+.dish-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.create-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.create-form h2,
+.create-form h3 {
+  margin: 0;
+}
+
+.restaurant-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.restaurant-card,
+.food-card {
+  display: grid;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.restaurant-card img {
+  width: calc(100% + 36px);
+  height: 180px;
+  object-fit: cover;
+  margin: -18px -18px 0;
+}
+
+.restaurant-card h2,
+.food-card h3 {
+  margin: 6px 0;
+}
+
+.restaurant-card p,
+.food-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pill {
+  display: inline-flex;
+  width: fit-content;
+  border-radius: 8px;
+  padding: 5px 9px;
+  background: var(--sky);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.menu-panel {
+  position: sticky;
+  top: 96px;
+}
+
+.compact h2 {
+  font-size: 2.2rem;
+}
+
+.menu-list {
+  display: grid;
+  gap: 12px;
+}
+
+.food-card {
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.food-card .btn {
+  grid-column: 2 / -1;
+}
+
+.food-card img {
+  width: 96px;
+  height: 96px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.price {
+  color: var(--leaf-dark);
+  font-weight: 900;
+}
+
+.admin-note {
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: var(--mustard);
+  font-weight: 900;
+}
+
+.success {
+  border: 1px solid rgba(47, 125, 82, 0.35);
+  background: rgba(47, 125, 82, 0.1);
+  color: var(--leaf-dark);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.sticky-empty {
+  position: sticky;
+  top: 96px;
+}
+
+@media (max-width: 920px) {
+  .layout,
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-panel {
+    position: static;
+  }
+
+  .food-card {
+    grid-template-columns: 1fr;
+  }
+
+  .food-card img {
+    width: 100%;
+    height: 170px;
+  }
+
+  .food-card .btn {
+    grid-column: auto;
+  }
+}

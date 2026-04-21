@@ -1,0 +1,34 @@
+@if (isLoggedIn$ | async) {
+  <header class="topbar">
+    <a routerLink="/restaurants" class="brand" aria-label="Food Delivery home">
+      <span class="brand-mark">FD</span>
+      <span>Food Delivery</span>
+    </a>
+
+    <nav>
+      <a routerLink="/restaurants" routerLinkActive="active">Restaurants</a>
+      <a routerLink="/cart" routerLinkActive="active">Cart @if ((cartCount$ | async); as count) { <b>{{ count }}</b> }</a>
+      <a routerLink="/history" routerLinkActive="active">History</a>
+    </nav>
+
+    <form class="nav-promo" (ngSubmit)="applyNavbarPromo()">
+      <input name="navbarPromo" [(ngModel)]="navbarPromo" placeholder="KBTU10" />
+      <button class="btn secondary" type="submit">Promo</button>
+    </form>
+
+    <div class="account">
+      @if ((currentUser$ | async); as user) {
+        <span>{{ user.username }} @if (user.is_admin) { <b>Admin</b> }</span>
+      }
+      <button class="btn ghost" type="button" (click)="logout()">Logout</button>
+    </div>
+  </header>
+}
+
+<router-outlet />
+
+@if ((notification$ | async); as note) {
+  <aside class="toast" [class.success]="note.type === 'success'" [class.error]="note.type === 'error'" [class.info]="note.type === 'info'">
+    {{ note.message }}
+  </aside>
+}

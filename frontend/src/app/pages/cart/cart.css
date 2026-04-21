@@ -1,0 +1,138 @@
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 18px;
+  align-items: start;
+}
+
+.item-list {
+  display: grid;
+  gap: 12px;
+}
+
+.cart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 82px;
+  gap: 14px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+
+.cart-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cart-row h2 {
+  margin: 0 0 6px;
+}
+
+.cart-row p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.qty {
+  text-align: center;
+}
+
+.checkout {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 14px;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+
+.total strong {
+  font-size: 1.4rem;
+}
+
+.success {
+  border: 1px solid rgba(47, 125, 82, 0.35);
+  background: rgba(47, 125, 82, 0.1);
+  color: var(--leaf-dark);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.promo-chip,
+.promo-ok {
+  margin: 0;
+  border-radius: 8px;
+  padding: 10px;
+  background: rgba(244, 185, 66, 0.22);
+  color: var(--ink);
+  font-weight: 900;
+}
+
+.promo-ok {
+  background: rgba(47, 125, 82, 0.1);
+  color: var(--leaf-dark);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(24, 32, 27, 0.42);
+}
+
+.modal {
+  width: min(560px, 100%);
+  display: grid;
+  gap: 14px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-head h2 {
+  margin: 0;
+}
+
+.promo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.receipt {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+@media (max-width: 820px) {
+  .cart-layout,
+  .cart-row {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout {
+    position: static;
+  }
+
+  .promo-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,107 @@
+<main class="page">
+  <section class="section-title">
+    <div>
+      <h1>Cart</h1>
+      <p>Review items and send an authenticated order request.</p>
+    </div>
+    <a class="btn ghost" routerLink="/restaurants">Back to Restaurants</a>
+  </section>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+  @if (success) {
+    <p class="success">{{ success }}</p>
+  }
+
+  @if ((items$ | async); as items) {
+    @if (items.length) {
+      <section class="cart-layout">
+        <div class="card item-list">
+          @for (item of items; track item.food.id) {
+            <article class="cart-row">
+              <div>
+                <h2>{{ item.food.name }}</h2>
+                <p>{{ item.food.description }}</p>
+              </div>
+              <strong>{{ +item.food.price | currency: 'KZT' : 'symbol-narrow' : '1.0-0' }}</strong>
+              <input
+                class="input qty"
+                type="number"
+                min="0"
+                [value]="item.quantity"
+                (change)="changeQuantity(item.food.id, $event)"
+              />
+            </article>
+          }
+        </div>
+
+        <aside class="card checkout">
+          <label class="field">
+            <span>Delivery Address</span>
+            <input class="input" name="deliveryAddress" [(ngModel)]="deliveryAddress" />
+          </label>
+          <div class="total">
+            <span>Total</span>
+            <strong>{{ total(items) | currency: 'KZT' : 'symbol-narrow' : '1.0-0' }}</strong>
+          </div>
+          @if ((promoCode$ | async); as savedPromo) {
+            <p class="promo-chip">Promo: {{ savedPromo }}</p>
+          }
+          <button class="btn" type="button" (click)="openCheckout(items)">Checkout</button>
+          <button class="btn ghost" type="button" (click)="clearCart()">Clear</button>
+        </aside>
+      </section>
+
+      @if (checkoutOpen) {
+        <div class="modal-backdrop">
+          <section class="card modal">
+            <div class="modal-head">
+              <h2>Delivery Details</h2>
+              <button class="btn ghost" type="button" (click)="closeCheckout()">Close</button>
+            </div>
+
+            <label class="field">
+              <span>Delivery Address</span>
+              <input class="input" name="checkoutAddress" [(ngModel)]="deliveryAddress" />
+            </label>
+
+            <label class="field">
+              <span>Payment Method</span>
+              <select class="input" name="paymentMethod" [(ngModel)]="paymentMethod">
+                <option value="cash">Cash on delivery</option>
+                <option value="card">Bank card</option>
+                <option value="kaspi">Kaspi QR</option>
+              </select>
+            </label>
+
+            <div class="promo-row">
+              <label class="field">
+                <span>Promo Code</span>
+                <input class="input" name="checkoutPromo" [(ngModel)]="promoCode" placeholder="KBTU10" />
+              </label>
+              <button class="btn secondary" type="button" (click)="validatePromo(items)">Check</button>
+            </div>
+
+            @if (promoPreview) {
+              <p class="promo-ok">{{ promoPreview.description }}: -{{ promoPreview.discount_amount }} KZT</p>
+            }
+
+            <div class="receipt">
+              <span>Subtotal</span>
+              <strong>{{ total(items) | currency: 'KZT' : 'symbol-narrow' : '1.0-0' }}</strong>
+              <span>Discount</span>
+              <strong>{{ +(promoPreview?.discount_amount || 0) | currency: 'KZT' : 'symbol-narrow' : '1.0-0' }}</strong>
+              <span>Pay</span>
+              <strong>{{ payable(items) | currency: 'KZT' : 'symbol-narrow' : '1.0-0' }}</strong>
+            </div>
+
+            <button class="btn" type="button" (click)="placeOrder()">Confirm Order</button>
+          </section>
+        </div>
+      }
+    } @else {
+      <p class="empty">Your cart is empty.</p>
+    }
+  }
+</main>

@@ -1,0 +1,402 @@
+{
+  "info": {
+    "name": "Food Delivery App API",
+    "description": "Postman collection for the KBTU Angular + Django Food Delivery App.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "access",
+      "value": ""
+    },
+    {
+      "key": "restaurant_id",
+      "value": "1"
+    },
+    {
+      "key": "food_item_id",
+      "value": "1"
+    },
+    {
+      "key": "order_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/register/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"bekarys\",\n  \"email\": \"bekarys@example.com\",\n  \"password\": \"demo1234\"\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "body": "{\n  \"access\": \"jwt-token-value\",\n  \"user\": {\n    \"id\": 2,\n    \"username\": \"bekarys\",\n    \"email\": \"bekarys@example.com\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Auth - Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('access', json.access);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo\",\n  \"password\": \"demo1234\"\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"access\": \"jwt-token-value\",\n  \"user\": {\n    \"id\": 1,\n    \"username\": \"demo\",\n    \"email\": \"demo@example.com\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Auth - Me",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ],
+        "url": "{{base_url}}/auth/me/"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"id\": 1,\n  \"username\": \"demo\",\n  \"email\": \"demo@example.com\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Promos - Validate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/promos/validate/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"KBTU10\",\n  \"subtotal\": 5000\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"code\": \"KBTU10\",\n  \"description\": \"10% discount for KBTU students\",\n  \"discount_percent\": 10,\n  \"discount_amount\": 500.0\n}"
+        }
+      ]
+    },
+    {
+      "name": "Restaurants - List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ],
+        "url": "{{base_url}}/restaurants/"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "[\n  {\n    \"id\": 1,\n    \"owner_username\": \"demo\",\n    \"name\": \"Green Bowl\",\n    \"category\": \"Healthy\",\n    \"address\": \"Satpayev 22, Almaty\",\n    \"rating\": \"4.8\",\n    \"is_active\": true,\n    \"created_at\": \"2026-04-21T06:00:00Z\",\n    \"foods\": []\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Restaurants - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/restaurants/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Campus Sushi\",\n  \"category\": \"Japanese\",\n  \"address\": \"KBTU Main Building\"\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "body": "{\n  \"id\": 4,\n  \"owner_username\": \"demo\",\n  \"name\": \"Campus Sushi\",\n  \"category\": \"Japanese\",\n  \"address\": \"KBTU Main Building\",\n  \"rating\": \"4.5\",\n  \"is_active\": true,\n  \"created_at\": \"2026-04-21T06:00:00Z\",\n  \"foods\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Restaurants - Detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ],
+        "url": "{{base_url}}/restaurants/{{restaurant_id}}/"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"id\": 1,\n  \"owner_username\": \"demo\",\n  \"name\": \"Green Bowl\",\n  \"category\": \"Healthy\",\n  \"address\": \"Satpayev 22, Almaty\",\n  \"rating\": \"4.8\",\n  \"is_active\": true,\n  \"foods\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Restaurants - Update",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/restaurants/{{restaurant_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rating\": \"4.9\"\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"id\": 1,\n  \"rating\": \"4.9\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Restaurants - Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ],
+        "url": "{{base_url}}/restaurants/{{restaurant_id}}/"
+      },
+      "response": [
+        {
+          "name": "204 No Content",
+          "status": "No Content",
+          "code": 204,
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Foods - List by Restaurant",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ],
+        "url": "{{base_url}}/restaurants/{{restaurant_id}}/foods/"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "[\n  {\n    \"id\": 1,\n    \"restaurant\": 1,\n    \"name\": \"Chicken Caesar Bowl\",\n    \"description\": \"Grilled chicken, greens, parmesan, house sauce\",\n    \"price\": \"2490.00\",\n    \"is_available\": true\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Foods - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/restaurants/{{restaurant_id}}/foods/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Miso Soup\",\n  \"description\": \"Warm soup with tofu and seaweed\",\n  \"price\": \"990.00\"\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "body": "{\n  \"id\": 7,\n  \"restaurant\": 1,\n  \"name\": \"Miso Soup\",\n  \"description\": \"Warm soup with tofu and seaweed\",\n  \"price\": \"990.00\",\n  \"is_available\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "Orders - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/orders/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"restaurant\": 1,\n  \"delivery_address\": \"KBTU, Tole Bi 59\",\n  \"payment_method\": \"kaspi\",\n  \"promo_code\": \"KBTU10\",\n  \"items\": [\n    {\n      \"food_item_id\": 1,\n      \"quantity\": 2\n    }\n  ]\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "body": "{\n  \"id\": 1,\n  \"username\": \"demo\",\n  \"restaurant\": 1,\n  \"restaurant_name\": \"Green Bowl\",\n  \"status\": \"pending\",\n  \"delivery_address\": \"KBTU, Tole Bi 59\",\n  \"total_price\": \"4980.00\",\n  \"items\": [\n    {\n      \"id\": 1,\n      \"food_item\": 1,\n      \"food_name\": \"Chicken Caesar Bowl\",\n      \"quantity\": 2,\n      \"price\": \"2490.00\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Orders - List Mine",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ],
+        "url": "{{base_url}}/orders/"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "[\n  {\n    \"id\": 1,\n    \"restaurant_name\": \"Green Bowl\",\n    \"status\": \"pending\",\n    \"total_price\": \"4980.00\"\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Orders - Cancel",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ],
+        "url": "{{base_url}}/orders/{{order_id}}/"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"id\": 1,\n  \"status\": \"cancelled\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Auth - Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ],
+        "url": "{{base_url}}/auth/logout/"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"detail\": \"Logged out successfully.\"\n}"
+        }
+      ]
+    }
+  ]
+}

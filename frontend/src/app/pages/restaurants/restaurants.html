@@ -1,0 +1,178 @@
+<main class="page">
+  <section class="section-title">
+    <div>
+      <h1>Restaurants</h1>
+      <p>Pick a place, open its menu, and add food to your cart.</p>
+    </div>
+    <button class="btn ghost" type="button" (click)="loadRestaurants()">Refresh</button>
+  </section>
+
+  <section class="toolbar card">
+    <label class="field">
+      <span>Search</span>
+      <input class="input" name="search" [(ngModel)]="search" placeholder="Pizza, burger, healthy..." />
+    </label>
+    <button class="btn" type="button" (click)="loadRestaurants()">Search</button>
+    <label class="field">
+      <span>Promo Code</span>
+      <input class="input" name="promoCode" [(ngModel)]="promoCode" placeholder="KBTU10 or WELCOME15" />
+    </label>
+    <button class="btn secondary" type="button" (click)="applyPromo()">Apply Promo</button>
+  </section>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+  @if (success) {
+    <p class="success">{{ success }}</p>
+  }
+
+  @if (searchResults.length) {
+    <section class="matching-dishes">
+      <div class="section-title compact">
+        <div>
+          <h2>Matching Dishes</h2>
+          <p>Results from restaurants and product names.</p>
+        </div>
+      </div>
+      <div class="grid dish-grid">
+        @for (result of searchResults; track result.food.id) {
+          <article class="card food-card">
+            @if (result.food.image_url) {
+              <img [src]="result.food.image_url" [alt]="result.food.name" />
+            }
+            <div>
+              <p class="pill">{{ result.restaurant.name }}</p>
+              <h3>{{ result.food.name }}</h3>
+              <p>{{ result.food.description }}</p>
+            </div>
+            <div class="price">{{ result.food.price }} KZT</div>
+            @if (isAdmin$ | async) {
+              <span class="admin-note">Admin view</span>
+            } @else {
+              <button class="btn" type="button" (click)="addSearchResultToCart(result.food, result.restaurant)">Add</button>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="layout">
+    <div>
+      @if (isAdmin$ | async) {
+        <form class="card create-form">
+          <h2>Admin: Add Restaurant</h2>
+          <label class="field">
+            <span>Name</span>
+            <input class="input" name="restaurantName" [(ngModel)]="newRestaurant.name" />
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <input class="input" name="restaurantCategory" [(ngModel)]="newRestaurant.category" />
+          </label>
+          <label class="field">
+            <span>Address</span>
+            <input class="input" name="restaurantAddress" [(ngModel)]="newRestaurant.address" />
+          </label>
+          <label class="field">
+            <span>Description</span>
+            <textarea class="input" name="restaurantDescription" [(ngModel)]="newRestaurant.description"></textarea>
+          </label>
+          <label class="field">
+            <span>Photo URL</span>
+            <input class="input" name="restaurantImage" [(ngModel)]="newRestaurant.image_url" />
+          </label>
+          <button class="btn" type="button" (click)="createRestaurant()">Create</button>
+        </form>
+      }
+
+      <div class="grid restaurant-grid">
+        @if (loading) {
+          <p class="empty">Loading restaurants...</p>
+        } @else {
+          @for (restaurant of restaurants; track restaurant.id) {
+            <article class="card restaurant-card">
+              @if (restaurant.image_url) {
+                <img [src]="restaurant.image_url" [alt]="restaurant.name" />
+              }
+              <div>
+                <p class="pill">{{ restaurant.category }}</p>
+                <h2>{{ restaurant.name }}</h2>
+                <p>{{ restaurant.description }}</p>
+                <p>{{ restaurant.address }}</p>
+              </div>
+              <strong>{{ restaurant.rating }}</strong>
+              <div class="row">
+                <button class="btn" type="button" (click)="selectRestaurant(restaurant)">Open Menu</button>
+                @if (isAdmin$ | async) {
+                  <button class="btn danger" type="button" (click)="deleteRestaurant(restaurant.id)">Delete</button>
+                }
+              </div>
+            </article>
+          } @empty {
+            <p class="empty">No restaurants found.</p>
+          }
+        }
+      </div>
+    </div>
+
+    <aside class="menu-panel">
+      @if (selectedRestaurant) {
+        <div class="section-title compact">
+          <div>
+            <h2>{{ selectedRestaurant.name }}</h2>
+            <p>{{ selectedRestaurant.category }} menu</p>
+          </div>
+        </div>
+
+        @if (isAdmin$ | async) {
+          <form class="card create-form">
+            <h3>Admin: Add Food</h3>
+            <label class="field">
+              <span>Name</span>
+              <input class="input" name="foodName" [(ngModel)]="newFood.name" />
+            </label>
+            <label class="field">
+              <span>Description</span>
+              <textarea class="input" name="foodDescription" [(ngModel)]="newFood.description"></textarea>
+            </label>
+            <label class="field">
+              <span>Photo URL</span>
+              <input class="input" name="foodImage" [(ngModel)]="newFood.image_url" />
+            </label>
+            <label class="field">
+              <span>Price</span>
+              <input class="input" name="foodPrice" [(ngModel)]="newFood.price" placeholder="1990.00" />
+            </label>
+            <button class="btn secondary" type="button" (click)="createFood()">Add Food</button>
+          </form>
+        }
+
+        <div class="menu-list">
+          @for (food of foods; track food.id) {
+            <article class="card food-card">
+              @if (food.image_url) {
+                <img [src]="food.image_url" [alt]="food.name" />
+              }
+              <div>
+                <h3>{{ food.name }}</h3>
+                <p>{{ food.description }}</p>
+              </div>
+              <div class="price">{{ food.price }} KZT</div>
+              @if (isAdmin$ | async) {
+                <span class="admin-note">Admin view</span>
+              } @else {
+                <button class="btn" type="button" (click)="addToCart(food)">Add</button>
+              }
+            </article>
+          } @empty {
+            <p class="empty">Menu is empty. Add the first food item.</p>
+          }
+        </div>
+      } @else {
+        <p class="empty sticky-empty">Select a restaurant to see food items.</p>
+      }
+    </aside>
+  </section>
+</main>

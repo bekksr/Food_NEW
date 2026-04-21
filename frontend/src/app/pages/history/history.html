@@ -1,0 +1,95 @@
+<main class="page">
+  <section class="section-title">
+    <div>
+      <h1>Order History</h1>
+      <p>Orders are loaded from the authenticated Django endpoint.</p>
+    </div>
+    <button class="btn ghost" type="button" (click)="loadOrders()">Refresh</button>
+  </section>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+
+  <section class="history-list">
+    @if (loading) {
+      <p class="empty">Loading orders...</p>
+    } @else {
+      @for (order of orders; track order.id) {
+        <article class="card order-card">
+          <div class="order-top">
+            <div>
+              <h2>#{{ order.id }} {{ order.restaurant_name }}</h2>
+              <p>{{ order.username }} - {{ order.created_at | date: 'medium' }}</p>
+            </div>
+            <span class="status">{{ order.status }}</span>
+          </div>
+          <div class="tracking">
+            <div class="tracking-bar">
+              <span [style.width.%]="progress(order)"></span>
+            </div>
+            <p>{{ deliveryStage(order) }} - {{ remainingMinutes(order) }} min left</p>
+          </div>
+          <p class="address">{{ order.delivery_address }} - {{ order.payment_method }}</p>
+          @if (order.promo_code) {
+            <p class="address">Promo {{ order.promo_code }} saved {{ order.discount_amount }} KZT</p>
+          }
+          <div class="items">
+            @for (item of order.items; track item.id) {
+              <span>{{ item.quantity }} x {{ item.food_name }}</span>
+            }
+          </div>
+          <div class="order-bottom">
+            <strong>{{ order.total_price }} KZT</strong>
+            <button class="btn secondary" type="button" (click)="openOrder(order)">Details</button>
+            @if (order.status === 'pending') {
+              <button class="btn danger" type="button" (click)="cancelOrder(order.id)">Cancel</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">No orders yet. Place one from the cart.</p>
+      }
+    }
+  </section>
+
+  @if (selectedOrder) {
+    <div class="modal-backdrop">
+      <section class="card order-modal">
+        <div class="order-top">
+          <div>
+            <h2>Order #{{ selectedOrder.id }}</h2>
+            <p>{{ selectedOrder.restaurant_name }} - {{ selectedOrder.created_at | date: 'medium' }}</p>
+          </div>
+          <button class="btn ghost" type="button" (click)="closeOrder()">Close</button>
+        </div>
+
+        <div class="tracking large">
+          <div class="tracking-bar">
+            <span [style.width.%]="progress(selectedOrder)"></span>
+          </div>
+          <p>{{ deliveryStage(selectedOrder) }} - {{ remainingMinutes(selectedOrder) }} min left</p>
+        </div>
+
+        <div class="detail-grid">
+          <span>Address</span>
+          <strong>{{ selectedOrder.delivery_address }}</strong>
+          <span>Payment</span>
+          <strong>{{ selectedOrder.payment_method }}</strong>
+          <span>Subtotal</span>
+          <strong>{{ selectedOrder.subtotal_price }} KZT</strong>
+          <span>Discount</span>
+          <strong>{{ selectedOrder.discount_amount }} KZT</strong>
+          <span>Total</span>
+          <strong>{{ selectedOrder.total_price }} KZT</strong>
+        </div>
+
+        <div class="items modal-items">
+          @for (item of selectedOrder.items; track item.id) {
+            <span>{{ item.quantity }} x {{ item.food_name }} - {{ item.price }} KZT</span>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</main>
